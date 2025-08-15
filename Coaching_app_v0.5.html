@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduCoach Pro - Educational Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .whiteboard-canvas {
+            cursor: crosshair;
+        }
+        .file-item {
+            transition: all 0.3s ease;
+        }
+        .file-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .nav-item {
+            transition: all 0.2s ease;
+        }
+        .nav-item:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .notification {
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 min-h-screen">
+    <!-- Notification System -->
+    <div id="notifications" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+    <!-- Login/Signup Modal -->
+    <div id="authModal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <span class="text-2xl text-white">🎓</span>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">EduCoach Pro</h1>
+                <p class="text-gray-600">Advanced Learning Management Platform</p>
+            </div>
+            
+            <div class="flex mb-6 bg-gray-100 rounded-xl p-1">
+                <button id="loginTab" class="flex-1 py-3 px-4 rounded-lg bg-blue-600 text-white font-medium transition-all">Login</button>
+                <button id="signupTab" class="flex-1 py-3 px-4 rounded-lg text-gray-600 font-medium transition-all">Sign Up</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                    <input type="text" id="loginUsername" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" placeholder="Enter username">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                    <input type="password" id="loginPassword" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" placeholder="Enter password">
+                </div>
+                <div class="flex items-center">
+                    <input type="checkbox" id="isAdmin" class="mr-3 w-4 h-4 text-blue-600">
+                    <label for="isAdmin" class="text-sm text-gray-600">Login as Admin</label>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 px-4 rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all font-medium">
+                    <span id="loginBtnText">Login</span>
+                    <div id="loginSpinner" class="loading-spinner mx-auto hidden"></div>
+                </button>
+            </form>
+
+            <!-- Signup Form -->
+            <form id="signupForm" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                    <input type="text" id="signupName" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all" placeholder="Enter full name">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                    <input type="text" id="signupUsername" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all" placeholder="Choose username">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                    <input type="email" id="signupEmail" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all" placeholder="Enter email address">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                    <input type="password" id="signupPassword" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all" placeholder="Create password">
+                </div>
+                <div class="flex items-center">
+                    <input type="checkbox" id="signupAsAdmin" class="mr-3 w-4 h-4 text-green-600">
+                    <label for="signupAsAdmin" class="text-sm text-gray-600">Register as Admin</label>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-green-600 to-blue-600 text-white py-3 px-4 rounded-xl hover:from-green-700 hover:to-blue-700 transition-all font-medium">
+                    <span id="signupBtnText">Create Account</span>
+                    <div id="signupSpinner" class="loading-spinner mx-auto hidden"></div>
+                </button>
+            </form>
+
+            <div class="mt-6 text-center text-sm text-gray-500 bg-gray-50 p-4 rounded-xl">
+                <p class="font-medium mb-2">Demo Credentials:</p>
+                <p>👨‍💼 Admin: admin / admin123</p>
+                <p>👨‍🎓 Student: student / student123</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="hidden">
+        <!-- Header -->
+        <header class="gradient-bg text-white shadow-xl">
+            <div class="container mx-auto px-6 py-4">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-10 h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                            <span class="text-xl">🎓</span>
+                        </div>
+                        <div>
+                            <h1 class="text-2xl font-bold">EduCoach Pro</h1>
+                            <p class="text-sm opacity-90">Learning Management System</p>
+                        </div>
+                        <span id="userRole" class="bg-white bg-opacity-20 px-4 py-2 rounded-full text-sm font-medium"></span>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="text-right">
+                            <p id="welcomeUser" class="font-medium"></p>
+                            <p class="text-sm opacity-75" id="currentTime"></p>
+                        </div>
+                        <button id="logoutBtn" class="bg-red-500 hover:bg-red-600 px-6 py-2 rounded-xl transition-all font-medium shadow-lg">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="bg-white shadow-lg border-b">
+            <div class="container mx-auto px-6">
+                <div class="flex space-x-8 overflow-x-auto">
+                    <button class="nav-item px-6 py-4 text-blue-600 border-b-3 border-blue-600 font-medium whitespace-nowrap" data-tab="dashboard">
+                        📊 Dashboard
+                    </button>
+                    <button class="nav-item px-6 py-4 text-gray-600 hover:text-blue-600 font-medium whitespace-nowrap" data-tab="notes">
+                        📝 Notes
+                    </button>
+                    <button class="nav-item px-6 py-4 text-gray-600 hover:text-blue-600 font-medium whitespace-nowrap" data-tab="files">
+                        📁 Resources
+                    </button>
+                    <button class="nav-item px-6 py-4 text-gray-600 hover:text-blue-600 font-medium whitespace-nowrap" data-tab="whiteboard">
+                        🎨 Whiteboard
+                    </button>
+                    <button id="studentsTab" class="nav-item px-6 py-4 text-gray-600 hover:text-blue-600 font-medium whitespace-nowrap hidden" data-tab="students">
+                        👥 Students
+                    </button>
+                    <button id="profileTab" class="nav-item px-6 py-4 text-gray-600 hover:text-blue-600 font-medium whitespace-nowrap" data-tab="profile">
+                        👤 Profile
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Content Area -->
+        <main class="container mx-auto px-6 py-8">
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content">
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Dashboard Overview</h2>
+                    <p class="text-gray-600">Welcome to your learning management dashboard</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="card-hover bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm font-medium">Total Notes</p>
+                                <p id="totalNotes" class="text-3xl font-bold text-blue-600">0</p>
+                                <p class="text-xs text-green-600 mt-1">📈 Educational content</p>
+                            </div>
+                            <div class="bg-blue-100 p-4 rounded-2xl">
+                                <span class="text-2xl">📝</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-hover bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm font-medium">PDF Resources</p>
+                                <p id="totalFiles" class="text-3xl font-bold text-green-600">0</p>
+                                <p class="text-xs text-green-600 mt-1">📁 Downloadable files</p>
+                            </div>
+                            <div class="bg-green-100 p-4 rounded-2xl">
+                                <span class="text-2xl">📁</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-hover bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm font-medium">Active Students</p>
+                                <p id="totalStudents" class="text-3xl font-bold text-purple-600">0</p>
+                                <p class="text-xs text-green-600 mt-1">👥 Registered users</p>
+                            </div>
+                            <div class="bg-purple-100 p-4 rounded-2xl">
+                                <span class="text-2xl">👥</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-hover bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm font-medium">Platform Status</p>
+                                <p class="text-3xl font-bold text-orange-600">✅</p>
+                                <p class="text-xs text-blue-600 mt-1">🔄 Fully operational</p>
+                            </div>
+                            <div class="bg-orange-100 p-4 rounded-2xl">
+                                <span class="text-2xl">🎨</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">📈 Recent Activity</h3>
+                        <div id="recentActivity" class="space-y-3 max-h-64 overflow-y-auto">
+                            <div class="flex items-center space-x-3 p-3 bg-blue-50 rounded-xl">
+                                <span class="text-blue-500 text-lg">🎉</span>
+                                <div class="flex-1">
+                                    <span class="text-gray-700 font-medium">Welcome to EduCoach Pro!</span>
+                                    <p class="text-xs text-gray-500">System initialized successfully</p>
+                                </div>
+                                <span class="text-gray-400 text-xs">Just now</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">🚀 Quick Actions</h3>
+                        <div class="space-y-3">
+                            <button onclick="switchTab('notes')" class="w-full flex items-center space-x-3 p-3 bg-blue-50 hover:bg-blue-100 rounded-xl transition-all">
+                                <span class="text-blue-600 text-lg">📝</span>
+                                <span class="text-gray-700 font-medium">Create New Note</span>
+                            </button>
+                            <button onclick="switchTab('files')" class="w-full flex items-center space-x-3 p-3 bg-green-50 hover:bg-green-100 rounded-xl transition-all">
+                                <span class="text-green-600 text-lg">📁</span>
+                                <span class="text-gray-700 font-medium">Upload Resources</span>
+                            </button>
+                            <button onclick="switchTab('whiteboard')" class="w-full flex items-center space-x-3 p-3 bg-purple-50 hover:bg-purple-100 rounded-xl transition-all">
+                                <span class="text-purple-600 text-lg">🎨</span>
+                                <span class="text-gray-700 font-medium">Open Whiteboard</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notes Tab -->
+            <div id="notes" class="tab-content hidden">
+                <div class="flex justify-between items-center mb-8">
+                    <div>
+                        <h2 class="text-3xl font-bold text-gray-800">📝 Notes Management</h2>
+                        <p class="text-gray-600 mt-1">Create, organize, and share educational content</p>
+                    </div>
+                    <button id="addNoteBtn" class="admin-only bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-6 py-3 rounded-xl transition-all font-medium shadow-lg">
+                        ✨ Create Note
+                    </button>
+                </div>
+
+                <div class="mb-6">
+                    <input type="text" id="notesSearch" placeholder="🔍 Search notes..." class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+
+                <div id="notesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Notes will be populated here -->
+                </div>
+
+                <!-- Add/Edit Note Modal -->
+                <div id="noteModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+                    <div class="bg-white rounded-2xl p-8 max-w-3xl w-full mx-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+                        <h3 id="noteModalTitle" class="text-2xl font-bold text-gray-800 mb-6">✨ Create New Note</h3>
+                        <form id="noteForm">
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Note Title</label>
+                                <input type="text" id="noteTitle" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Enter an engaging title">
+                            </div>
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                                <select id="noteCategory" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <option value="general">📚 General</option>
+                                    <option value="lecture">🎓 Lecture</option>
+                                    <option value="assignment">📋 Assignment</option>
+                                    <option value="announcement">📢 Announcement</option>
+                                </select>
+                            </div>
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Content</label>
+                                <textarea id="noteContent" rows="10" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Write your educational content here..."></textarea>
+                            </div>
+                            <div class="flex justify-end space-x-4">
+                                <button type="button" id="cancelNote" class="px-6 py-3 text-gray-600 hover:text-gray-800 transition-colors font-medium">Cancel</button>
+                                <button type="submit" class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-6 py-3 rounded-xl transition-all font-medium">Save Note</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Files Tab -->
+            <div id="files" class="tab-content hidden">
+                <div class="flex justify-between items-center mb-8">
+                    <div>
+                        <h2 class="text-3xl font-bold text-gray-800">📁 Resource Library</h2>
+                        <p class="text-gray-600 mt-1">Upload, organize, and share PDF documents</p>
+                    </div>
+                    <button id="uploadFileBtn" class="admin-only bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white px-6 py-3 rounded-xl transition-all font-medium shadow-lg">
+                        📤 Upload PDF
+                    </button>
+                </div>
+
+                <div class="mb-6">
+                    <input type="text" id="filesSearch" placeholder="🔍 Search resources..." class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                </div>
+
+                <div id="filesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Files will be populated here -->
+                </div>
+
+                <!-- Upload File Modal -->
+                <div id="fileModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+                    <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl">
+                        <h3 id="fileModalTitle" class="text-2xl font-bold text-gray-800 mb-6">📤 Upload PDF Resource</h3>
+                        <form id="fileForm">
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Resource Name</label>
+                                <input type="text" id="fileName" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent" placeholder="Enter resource name">
+                            </div>
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                                <select id="fileCategory" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                                    <option value="textbook">📖 Textbook</option>
+                                    <option value="worksheet">📝 Worksheet</option>
+                                    <option value="reference">📚 Reference</option>
+                                    <option value="assignment">📋 Assignment</option>
+                                </select>
+                            </div>
+                            <div id="fileInputContainer" class="mb-6">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Select PDF File</label>
+                                <input type="file" id="fileInput" accept=".pdf" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            </div>
+                            <div class="flex justify-end space-x-4">
+                                <button type="button" id="cancelFile" class="px-6 py-3 text-gray-600 hover:text-gray-800 transition-colors font-medium">Cancel</button>
+                                <button type="submit" id="fileSubmitBtn" class="bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white px-6 py-3 rounded-xl transition-all font-medium">Upload</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Whiteboard Tab -->
+            <div id="whiteboard" class="tab-content hidden">
+                <div class="bg-white rounded-2xl shadow-xl p-6 border border-gray-100">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h2 class="text-3xl font-bold text-gray-800">🎨 Interactive Whiteboard</h2>
+                            <p class="text-gray-600 mt-1">Real-time drawing and teaching tool</p>
+                        </div>
+                        <div class="flex space-x-3">
+                            <button id="clearBoard" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-xl transition-all font-medium">🗑️ Clear</button>
+                            <button id="saveBoard" class="admin-only bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl transition-all font-medium">💾 Save</button>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-wrap gap-4 mb-6 p-4 bg-gray-50 rounded-xl">
+                        <div class="flex items-center space-x-2">
+                            <label class="text-sm font-medium text-gray-700">Color:</label>
+                            <input type="color" id="colorPicker" value="#000000" class="w-10 h-10 rounded-lg border-2 border-gray-300 cursor-pointer">
+                            <div class="flex space-x-1 ml-2">
+                                <button onclick="setQuickColor('#000000')" class="w-6 h-6 rounded-full bg-black border-2 border-gray-300"></button>
+                                <button onclick="setQuickColor('#ff0000')" class="w-6 h-6 rounded-full bg-red-500 border-2 border-gray-300"></button>
+                                <button onclick="setQuickColor('#00ff00')" class="w-6 h-6 rounded-full bg-green-500 border-2 border-gray-300"></button>
+                                <button onclick="setQuickColor('#0000ff')" class="w-6 h-6 rounded-full bg-blue-500 border-2 border-gray-300"></button>
+                                <button onclick="setQuickColor('#ffff00')" class="w-6 h-6 rounded-full bg-yellow-500 border-2 border-gray-300"></button>
+                                <button onclick="setQuickColor('#ff00ff')" class="w-6 h-6 rounded-full bg-purple-500 border-2 border-gray-300"></button>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <label class="text-sm font-medium text-gray-700">Size:</label>
+                            <input type="range" id="brushSize" min="1" max="30" value="3" class="w-24">
+                            <span id="brushSizeValue" class="text-sm text-gray-600 font-medium min-w-[40px]">3px</span>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button id="penBtn" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-all font-medium">✏️ Pen</button>
+                            <button id="eraserBtn" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-all font-medium">🧹 Eraser</button>
+                            <button id="textBtn" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition-all font-medium">📝 Text</button>
+                            <button id="shapeBtn" class="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg transition-all font-medium">⭕ Shapes</button>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button id="undoBtn" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg transition-all font-medium">↶ Undo</button>
+                            <button id="redoBtn" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg transition-all font-medium">↷ Redo</button>
+                        </div>
+                    </div>
+                    
+                    <div class="border-2 border-gray-300 rounded-xl overflow-hidden shadow-inner">
+                        <canvas id="whiteboardCanvas" width="1000" height="600" class="whiteboard-canvas bg-white w-full block"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Students Tab (Admin Only) -->
+            <div id="students" class="tab-content hidden">
+                <div class="flex justify-between items-center mb-8">
+                    <div>
+                        <h2 class="text-3xl font-bold text-gray-800">👥 Student Management</h2>
+                        <p class="text-gray-600 mt-1">Manage student accounts and access</p>
+                    </div>
+                    <button id="addStudentBtn" class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-6 py-3 rounded-xl transition-all font-medium shadow-lg">
+                        ➕ Add Student
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gradient-to-r from-gray-50 to-gray-100">
+                                <tr>
+                                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student</th>
+                                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Username</th>
+                                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentsTable" class="bg-white divide-y divide-gray-200">
+                                <!-- Students will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Add Student Modal -->
+                <div id="studentModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+                    <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6">➕ Add New Student</h3>
+                        <form id="studentForm">
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                                <input type="text" id="studentName" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Enter student name">
+                            </div>
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                                <input type="text" id="studentUsername" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Enter username">
+                            </div>
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                <input type="email" id="studentEmail" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Enter email address">
+                            </div>
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                                <input type="password" id="studentPassword" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Enter password">
+                            </div>
+                            <div class="flex justify-end space-x-4">
+                                <button type="button" id="cancelStudent" class="px-6 py-3 text-gray-600 hover:text-gray-800 transition-colors font-medium">Cancel</button>
+                                <button type="submit" class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-6 py-3 rounded-xl transition-all font-medium">Add Student</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Tab -->
+            <div id="profile" class="tab-content hidden">
+                <div class="max-w-2xl mx-auto">
+                    <div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-100">
+                        <div class="text-center mb-8">
+                            <div class="w-24 h-24 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <span class="text-3xl text-white" id="profileAvatar">👤</span>
+                            </div>
+                            <h2 class="text-2xl font-bold text-gray-800" id="profileName">User Profile</h2>
+                            <p class="text-gray-600" id="profileRole">Role</p>
+                        </div>
+
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                                <input type="text" id="profileFullName" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent" readonly>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                                <input type="text" id="profileUsername" class="w-full px-4 py-3 border border-gray-300 rounded-xl bg-gray-50" readonly>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                <input type="email" id="profileEmail" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Account Type</label>
+                                <input type="text" id="profileAccountType" class="w-full px-4 py-3 border border-gray-300 rounded-xl bg-gray-50" readonly>
+                            </div>
+                        </div>
+
+                        <div class="mt-8 flex justify-center">
+                            <button id="updateProfileBtn" class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-3 rounded-xl transition-all font-medium">
+                                Update Profile
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Application State
+        let currentUser = null;
+        let isAdmin = false;
+        let notes = [];
+        let files = [];
+        let students = [];
+        let currentTab = 'dashboard';
+        let isDrawing = false;
+        let currentTool = 'pen';
+        let currentColor = '#000000';
+        let currentSize = 3;
+        let whiteboardHistory = [];
+        let historyStep = -1;
+
+        // Initialize demo data
+        const demoUsers = {
+            'admin': { password: 'admin123', name: 'Admin User', role: 'admin', email: 'admin@educoach.com' },
+            'student': { password: 'student123', name: 'Student User', role: 'student', email: 'student@educoach.com' }
+        };
+
+        // Initialize application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeEventListeners();
+            initializeWhiteboard();
+            loadDemoData();
+            updateTime();
+            setInterval(updateTime, 1000);
+        });
+
+        function initializeEventListeners() {
+            // Auth tabs
+            document.getElementById('loginTab').addEventListener('click', () => switchAuthTab('login'));
+            document.getElementById('signupTab').addEventListener('click', () => switchAuthTab('signup'));
+
+            // Forms
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('signupForm').addEventListener('submit', handleSignup);
+
+            // Navigation
+            document.querySelectorAll('[data-tab]').forEach(btn => {
+                btn.addEventListener('click', (e) => switchTab(e.target.dataset.tab));
+            });
+
+            // Logout
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+
+            // Notes
+            document.getElementById('addNoteBtn').addEventListener('click', () => openNoteModal());
+            document.getElementById('noteForm').addEventListener('submit', saveNote);
+            document.getElementById('cancelNote').addEventListener('click', closeNoteModal);
+            document.getElementById('notesSearch').addEventListener('input', filterNotes);
+
+            // Files
+            document.getElementById('uploadFileBtn').addEventListener('click', () => openFileModal());
+            document.getElementById('fileForm').addEventListener('submit', uploadFile);
+            document.getElementById('cancelFile').addEventListener('click', closeFileModal);
+            document.getElementById('filesSearch').addEventListener('input', filterFiles);
+
+            // Students
+            document.getElementById('addStudentBtn').addEventListener('click', () => openStudentModal());
+            document.getElementById('studentForm').addEventListener('submit', addStudent);
+            document.getElementById('cancelStudent').addEventListener('click', closeStudentModal);
+
+            // Whiteboard
+            document.getElementById('clearBoard').addEventListener('click', clearWhiteboard);
+            document.getElementById('saveBoard').addEventListener('click', saveWhiteboard);
+            document.getElementById('colorPicker').addEventListener('change', (e) => currentColor = e.target.value);
+            document.getElementById('brushSize').addEventListener('input', updateBrushSize);
+            document.getElementById('eraserBtn').addEventListener('click', () => setTool('eraser'));
+            document.getElementById('penBtn').addEventListener('click', () => setTool('pen'));
+            document.getElementById('textBtn').addEventListener('click', () => setTool('text'));
+            document.getElementById('shapeBtn').addEventListener('click', () => setTool('shape'));
+            document.getElementById('undoBtn').addEventListener('click', undoWhiteboard);
+            document.getElementById('redoBtn').addEventListener('click', redoWhiteboard);
+
+            // Profile
+            document.getElementById('updateProfileBtn').addEventListener('click', updateProfile);
+        }
+
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('currentTime').textContent = now.toLocaleTimeString();
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification p-4 rounded-xl text-white font-medium shadow-lg ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 
+                'bg-blue-500'
+            }`;
+            notification.textContent = message;
+            
+            document.getElementById('notifications').appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        function switchAuthTab(tab) {
+            const loginTab = document.getElementById('loginTab');
+            const signupTab = document.getElementById('signupTab');
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+
+            if (tab === 'login') {
+                loginTab.classList.add('bg-blue-600', 'text-white');
+                loginTab.classList.remove('text-gray-600');
+                signupTab.classList.remove('bg-blue-600', 'text-white');
+                signupTab.classList.add('text-gray-600');
+                loginForm.classList.remove('hidden');
+                signupForm.classList.add('hidden');
+            } else {
+                signupTab.classList.add('bg-blue-600', 'text-white');
+                signupTab.classList.remove('text-gray-600');
+                loginTab.classList.remove('bg-blue-600', 'text-white');
+                loginTab.classList.add('text-gray-600');
+                signupForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const adminCheck = document.getElementById('isAdmin').checked;
+
+            // Show loading
+            document.getElementById('loginBtnText').classList.add('hidden');
+            document.getElementById('loginSpinner').classList.remove('hidden');
+
+            setTimeout(() => {
+                if (demoUsers[username] && demoUsers[username].password === password) {
+                    if (adminCheck && demoUsers[username].role !== 'admin') {
+                        showNotification('Invalid admin credentials', 'error');
+                        document.getElementById('loginBtnText').classList.remove('hidden');
+                        document.getElementById('loginSpinner').classList.add('hidden');
+                        return;
+                    }
+                    currentUser = { username, ...demoUsers[username] };
+                    isAdmin = demoUsers[username].role === 'admin';
+                    showMainApp();
+                    showNotification(`Welcome back, ${currentUser.name}!`);
+                } else {
+                    showNotification('Invalid credentials', 'error');
+                }
+                
+                document.getElementById('loginBtnText').classList.remove('hidden');
+                document.getElementById('loginSpinner').classList.add('hidden');
+            }, 1000);
+        }
+
+        function handleSignup(e) {
+            e.preventDefault();
+            const name = document.getElementById('signupName').value;
+            const username = document.getElementById('signupUsername').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const adminCheck = document.getElementById('signupAsAdmin').checked;
+
+            // Show loading
+            document.getElementById('signupBtnText').classList.add('hidden');
+            document.getElementById('signupSpinner').classList.remove('hidden');
+
+            setTimeout(() => {
+                if (demoUsers[username]) {
+                    showNotification('Username already exists', 'error');
+                    document.getElementById('signupBtnText').classList.remove('hidden');
+                    document.getElementById('signupSpinner').classList.add('hidden');
+                    return;
+                }
+
+                demoUsers[username] = {
+                    password,
+                    name,
+                    email,
+                    role: adminCheck ? 'admin' : 'student'
+                };
+
+                showNotification('Account created successfully!');
+                switchAuthTab('login');
+                
+                document.getElementById('signupBtnText').classList.remove('hidden');
+                document.getElementById('signupSpinner').classList.add('hidden');
+            }, 1000);
+        }
+
+        function showMainApp() {
+            document.getElementById('authModal').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            
+            document.getElementById('welcomeUser').textContent = `${currentUser.name}`;
+            document.getElementById('userRole').textContent = isAdmin ? '👨‍💼 Admin' : '👨‍🎓 Student';
+
+            // Show/hide admin elements
+            document.querySelectorAll('.admin-only').forEach(el => {
+                el.style.display = isAdmin ? 'block' : 'none';
+            });
+
+            if (isAdmin) {
+                document.getElementById('studentsTab').classList.remove('hidden');
+            }
+
+            updateDashboard();
+            renderNotes();
+            renderFiles();
+            renderStudents();
+            updateProfile();
+        }
+
+        function logout() {
+            currentUser = null;
+            isAdmin = false;
+            document.getElementById('authModal').classList.remove('hidden');
+            document.getElementById('mainApp').classList.add('hidden');
+            
+            // Reset forms
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('isAdmin').checked = false;
+            
+            showNotification('Logged out successfully');
+        }
+
+        function switchTab(tab) {
+            // Update navigation
+            document.querySelectorAll('[data-tab]').forEach(btn => {
+                btn.classList.remove('text-blue-600', 'border-b-3', 'border-blue-600');
+                btn.classList.add('text-gray-600');
+            });
+            
+            const activeTab = document.querySelector(`[data-tab="${tab}"]`);
+            if (activeTab) {
+                activeTab.classList.add('text-blue-600', 'border-b-3', 'border-blue-600');
+                activeTab.classList.remove('text-gray-600');
+            }
+
+            // Show content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            document.getElementById(tab).classList.remove('hidden');
+            
+            currentTab = tab;
+        }
+
+        function updateDashboard() {
+            document.getElementById('totalNotes').textContent = notes.length;
+            document.getElementById('totalFiles').textContent = files.length;
+            document.getElementById('totalStudents').textContent = students.length;
+        }
+
+        // Notes Management
+        function openNoteModal(note = null) {
+            document.getElementById('noteModal').classList.remove('hidden');
+            if (note) {
+                document.getElementById('noteModalTitle').textContent = '✏️ Edit Note';
+                document.getElementById('noteTitle').value = note.title;
+                document.getElementById('noteContent').value = note.content;
+                document.getElementById('noteCategory').value = note.category || 'general';
+                document.getElementById('noteForm').dataset.editId = note.id;
+            } else {
+                document.getElementById('noteModalTitle').textContent = '✨ Create New Note';
+                document.getElementById('noteTitle').value = '';
+                document.getElementById('noteContent').value = '';
+                document.getElementById('noteCategory').value = 'general';
+                delete document.getElementById('noteForm').dataset.editId;
+            }
+        }
+
+        function closeNoteModal() {
+            document.getElementById('noteModal').classList.add('hidden');
+        }
+
+        function saveNote(e) {
+            e.preventDefault();
+            const title = document.getElementById('noteTitle').value;
+            const content = document.getElementById('noteContent').value;
+            const category = document.getElementById('noteCategory').value;
+            const editId = document.getElementById('noteForm').dataset.editId;
+
+            if (editId) {
+                const noteIndex = notes.findIndex(n => n.id === editId);
+                notes[noteIndex] = { ...notes[noteIndex], title, content, category };
+                showNotification('Note updated successfully!');
+            } else {
+                const newNote = {
+                    id: Date.now().toString(),
+                    title,
+                    content,
+                    category,
+                    author: currentUser.name,
+                    date: new Date().toLocaleDateString(),
+                    time: new Date().toLocaleTimeString()
+                };
+                notes.push(newNote);
+                showNotification('Note created successfully!');
+            }
+
+            renderNotes();
+            updateDashboard();
+            closeNoteModal();
+            addActivity(`${editId ? 'Updated' : 'Created'} note: ${title}`);
+        }
+
+        function renderNotes() {
+            const notesList = document.getElementById('notesList');
+            notesList.innerHTML = '';
+
+            const filteredNotes = filterNotesBySearch();
+
+            if (filteredNotes.length === 0) {
+                notesList.innerHTML = `
+                    <div class="col-span-full text-center py-12">
+                        <div class="text-6xl mb-4">📝</div>
+                        <h3 class="text-xl font-semibold text-gray-600 mb-2">No notes found</h3>
+                        <p class="text-gray-500">Start by creating your first note!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filteredNotes.forEach(note => {
+                const categoryEmoji = {
+                    'general': '📚',
+                    'lecture': '🎓',
+                    'assignment': '📋',
+                    'announcement': '📢'
+                };
+
+                const noteCard = document.createElement('div');
+                noteCard.className = 'file-item bg-white rounded-2xl p-6 shadow-lg border border-gray-100';
+                noteCard.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-2xl">${categoryEmoji[note.category] || '📚'}</span>
+                            <h3 class="text-lg font-semibold text-gray-800">${note.title}</h3>
+                        </div>
+                        ${isAdmin ? `
+                            <div class="flex space-x-2">
+                                <button onclick="openNoteModal(${JSON.stringify(note).replace(/"/g, '&quot;')})" class="text-blue-600 hover:text-blue-800 p-1">✏️</button>
+                                <button onclick="deleteNote('${note.id}')" class="text-red-600 hover:text-red-800 p-1">🗑️</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                    <p class="text-gray-600 text-sm mb-4 line-clamp-3">${note.content.substring(0, 120)}${note.content.length > 120 ? '...' : ''}</p>
+                    <div class="flex justify-between items-center text-xs text-gray-500 mb-4">
+                        <span>By ${note.author}</span>
+                        <span>${note.date} ${note.time}</span>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="viewNote('${note.id}')" class="flex-1 bg-blue-50 hover:bg-blue-100 text-blue-600 py-2 px-4 rounded-lg transition-colors font-medium">👁️ View</button>
+                        <button onclick="downloadNote('${note.id}')" class="flex-1 bg-green-50 hover:bg-green-100 text-green-600 py-2 px-4 rounded-lg transition-colors font-medium">📥 Download</button>
+                    </div>
+                `;
+                notesList.appendChild(noteCard);
+            });
+        }
+
+        function filterNotesBySearch() {
+            const searchTerm = document.getElementById('notesSearch').value.toLowerCase();
+            return notes.filter(note => 
+                note.title.toLowerCase().includes(searchTerm) ||
+                note.content.toLowerCase().includes(searchTerm) ||
+                note.author.toLowerCase().includes(searchTerm)
+            );
+        }
+
+        function filterNotes() {
+            renderNotes();
+        }
+
+        function deleteNote(id) {
+            if (confirm('Are you sure you want to delete this note?')) {
+                const note = notes.find(n => n.id === id);
+                notes = notes.filter(n => n.id !== id);
+                renderNotes();
+                updateDashboard();
+                addActivity(`Deleted note: ${note.title}`);
+                showNotification('Note deleted successfully!');
+            }
+        }
+
+        function viewNote(id) {
+            const note = notes.find(n => n.id === id);
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white rounded-2xl p-8 max-w-4xl w-full mx-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+                    <div class="flex justify-between items-start mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800">${note.title}</h2>
+                        <button onclick="this.closest('.fixed').remove()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+                    </div>
+                    <div class="text-sm text-gray-500 mb-4">
+                        By ${note.author} • ${note.date} ${note.time}
+                    </div>
+                    <div class="prose max-w-none">
+                        <p class="text-gray-700 whitespace-pre-wrap">${note.content}</p>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function downloadNote(id) {
+            const note = notes.find(n => n.id === id);
+            const content = `${note.title}\n\nBy: ${note.author}\nDate: ${note.date} ${note.time}\n\n${note.content}`;
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${note.title}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showNotification('Note downloaded successfully!');
+        }
+
+        // Files Management
+        function openFileModal(file = null) {
+            document.getElementById('fileModal').classList.remove('hidden');
+            if (file) {
+                document.getElementById('fileModalTitle').textContent = '✏️ Edit PDF Resource';
+                document.getElementById('fileName').value = file.name;
+                document.getElementById('fileCategory').value = file.category;
+                document.getElementById('fileInputContainer').style.display = 'none';
+                document.getElementById('fileSubmitBtn').textContent = 'Update';
+                document.getElementById('fileForm').dataset.editId = file.id;
+            } else {
+                document.getElementById('fileModalTitle').textContent = '📤 Upload PDF Resource';
+                document.getElementById('fileName').value = '';
+                document.getElementById('fileCategory').value = 'textbook';
+                document.getElementById('fileInputContainer').style.display = 'block';
+                document.getElementById('fileSubmitBtn').textContent = 'Upload';
+                delete document.getElementById('fileForm').dataset.editId;
+            }
+        }
+
+        function closeFileModal() {
+            document.getElementById('fileModal').classList.add('hidden');
+        }
+
+        function editFile(id) {
+            const file = files.find(f => f.id === id);
+            openFileModal(file);
+        }
+
+        function uploadFile(e) {
+            e.preventDefault();
+            const fileName = document.getElementById('fileName').value;
+            const category = document.getElementById('fileCategory').value;
+            const fileInput = document.getElementById('fileInput');
+            const editId = document.getElementById('fileForm').dataset.editId;
+
+            if (editId) {
+                // Edit existing file
+                const fileIndex = files.findIndex(f => f.id === editId);
+                files[fileIndex] = {
+                    ...files[fileIndex],
+                    name: fileName,
+                    category
+                };
+                renderFiles();
+                closeFileModal();
+                addActivity(`Updated file: ${fileName}`);
+                showNotification('File updated successfully!');
+            } else {
+                // Upload new file
+                if (!fileInput.files[0]) {
+                    showNotification('Please select a file', 'error');
+                    return;
+                }
+
+                const newFile = {
+                    id: Date.now().toString(),
+                    name: fileName || fileInput.files[0].name,
+                    category,
+                    size: (fileInput.files[0].size / 1024).toFixed(2) + ' KB',
+                    uploadDate: new Date().toLocaleDateString(),
+                    uploadTime: new Date().toLocaleTimeString(),
+                    uploader: currentUser.name
+                };
+
+                files.push(newFile);
+                renderFiles();
+                updateDashboard();
+                closeFileModal();
+                addActivity(`Uploaded file: ${newFile.name}`);
+                showNotification('File uploaded successfully!');
+            }
+            
+            // Reset form
+            document.getElementById('fileName').value = '';
+            document.getElementById('fileCategory').value = 'textbook';
+            document.getElementById('fileInput').value = '';
+        }
+
+        function renderFiles() {
+            const filesList = document.getElementById('filesList');
+            filesList.innerHTML = '';
+
+            const filteredFiles = filterFilesBySearch();
+
+            if (filteredFiles.length === 0) {
+                filesList.innerHTML = `
+                    <div class="col-span-full text-center py-12">
+                        <div class="text-6xl mb-4">📁</div>
+                        <h3 class="text-xl font-semibold text-gray-600 mb-2">No resources found</h3>
+                        <p class="text-gray-500">Upload your first PDF resource!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filteredFiles.forEach(file => {
+                const categoryEmoji = {
+                    'textbook': '📖',
+                    'worksheet': '📝',
+                    'reference': '📚',
+                    'assignment': '📋'
+                };
+
+                const fileCard = document.createElement('div');
+                fileCard.className = 'file-item bg-white rounded-2xl p-6 shadow-lg border border-gray-100';
+                fileCard.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-3xl">${categoryEmoji[file.category] || '📄'}</span>
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-800">${file.name}</h3>
+                                <p class="text-sm text-gray-500">${file.size}</p>
+                            </div>
+                        </div>
+                        ${isAdmin ? `
+                            <div class="flex space-x-2">
+                                <button onclick="editFile('${file.id}')" class="text-blue-600 hover:text-blue-800 p-1">✏️</button>
+                                <button onclick="deleteFile('${file.id}')" class="text-red-600 hover:text-red-800 p-1">🗑️</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                    <div class="text-sm text-gray-500 mb-4">
+                        <p>📤 Uploaded by ${file.uploader}</p>
+                        <p>📅 ${file.uploadDate} ${file.uploadTime}</p>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="viewFile('${file.id}')" class="flex-1 bg-blue-50 hover:bg-blue-100 text-blue-600 py-2 px-4 rounded-lg transition-colors font-medium">👁️ View</button>
+                        <button onclick="downloadFile('${file.id}')" class="flex-1 bg-green-50 hover:bg-green-100 text-green-600 py-2 px-4 rounded-lg transition-colors font-medium">📥 Download</button>
+                    </div>
+                `;
+                filesList.appendChild(fileCard);
+            });
+        }
+
+        function filterFilesBySearch() {
+            const searchTerm = document.getElementById('filesSearch').value.toLowerCase();
+            return files.filter(file => 
+                file.name.toLowerCase().includes(searchTerm) ||
+                file.uploader.toLowerCase().includes(searchTerm) ||
+                file.category.toLowerCase().includes(searchTerm)
+            );
+        }
+
+        function filterFiles() {
+            renderFiles();
+        }
+
+        function deleteFile(id) {
+            if (confirm('Are you sure you want to delete this file?')) {
+                const file = files.find(f => f.id === id);
+                files = files.filter(f => f.id !== id);
+                renderFiles();
+                updateDashboard();
+                addActivity(`Deleted file: ${file.name}`);
+                showNotification('File deleted successfully!');
+            }
+        }
+
+        function viewFile(id) {
+            const file = files.find(f => f.id === id);
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white rounded-2xl p-6 max-w-6xl w-full mx-4 shadow-2xl max-h-[95vh] overflow-hidden flex flex-col">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-800">${file.name}</h2>
+                            <p class="text-sm text-gray-600">Uploaded by ${file.uploader} • ${file.uploadDate}</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="downloadFile('${file.id}')" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-all">📥 Download</button>
+                            <button onclick="this.closest('.fixed').remove()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+                        </div>
+                    </div>
+                    <div class="flex-1 bg-gray-100 rounded-xl p-8 overflow-y-auto">
+                        <div class="bg-white rounded-lg shadow-lg p-8 max-w-4xl mx-auto">
+                            <div class="text-center mb-8">
+                                <div class="text-6xl mb-4">📄</div>
+                                <h3 class="text-2xl font-bold text-gray-800 mb-2">${file.name}</h3>
+                                <p class="text-gray-600">PDF Document Preview</p>
+                            </div>
+                            <div class="space-y-6 text-gray-700 leading-relaxed">
+                                <div class="border-l-4 border-blue-500 pl-4 bg-blue-50 p-4 rounded-r-lg">
+                                    <h4 class="font-bold text-lg mb-2">Document Information</h4>
+                                    <p><strong>File Name:</strong> ${file.name}</p>
+                                    <p><strong>Category:</strong> ${file.category.charAt(0).toUpperCase() + file.category.slice(1)}</p>
+                                    <p><strong>Size:</strong> ${file.size}</p>
+                                    <p><strong>Upload Date:</strong> ${file.uploadDate} ${file.uploadTime}</p>
+                                    <p><strong>Uploaded by:</strong> ${file.uploader}</p>
+                                </div>
+                                <div class="bg-gray-50 p-6 rounded-lg">
+                                    <h4 class="font-bold text-lg mb-4">Content Preview</h4>
+                                    <p class="mb-4">This is a sample PDF document content preview. In a real implementation, this would show the actual PDF content using a PDF viewer library.</p>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                        <div class="bg-white p-4 rounded border">
+                                            <h5 class="font-semibold mb-2">Chapter 1: Introduction</h5>
+                                            <p class="text-sm text-gray-600">This chapter covers the fundamental concepts and provides an overview of the subject matter...</p>
+                                        </div>
+                                        <div class="bg-white p-4 rounded border">
+                                            <h5 class="font-semibold mb-2">Chapter 2: Core Concepts</h5>
+                                            <p class="text-sm text-gray-600">Detailed explanation of key principles and methodologies used throughout the course...</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-blue-600 italic">💡 Full PDF content would be displayed here with proper PDF rendering capabilities.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            addActivity(`Viewed file: ${file.name}`);
+        }
+
+        function downloadFile(id) {
+            const file = files.find(f => f.id === id);
+            
+            // Create a sample PDF content for demonstration
+            const pdfContent = `%PDF-1.4
+1 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+>>
+endobj
+
+2 0 obj
+<<
+/Type /Pages
+/Kids [3 0 R]
+/Count 1
+>>
+endobj
+
+3 0 obj
+<<
+/Type /Page
+/Parent 2 0 R
+/MediaBox [0 0 612 792]
+/Contents 4 0 R
+/Resources <<
+/Font <<
+/F1 5 0 R
+>>
+>>
+>>
+endobj
+
+4 0 obj
+<<
+/Length 44
+>>
+stream
+BT
+/F1 12 Tf
+72 720 Td
+(${file.name}) Tj
+ET
+endstream
+endobj
+
+5 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica
+>>
+endobj
+
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000274 00000 n 
+0000000369 00000 n 
+trailer
+<<
+/Size 6
+/Root 1 0 R
+>>
+startxref
+466
+%%EOF`;
+
+            const blob = new Blob([pdfContent], { type: 'application/pdf' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = file.name.endsWith('.pdf') ? file.name : `${file.name}.pdf`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            addActivity(`Downloaded file: ${file.name}`);
+            showNotification(`Downloaded: ${file.name}`, 'success');
+        }
+
+        // Students Management
+        function openStudentModal() {
+            document.getElementById('studentModal').classList.remove('hidden');
+        }
+
+        function closeStudentModal() {
+            document.getElementById('studentModal').classList.add('hidden');
+        }
+
+        function addStudent(e) {
+            e.preventDefault();
+            const name = document.getElementById('studentName').value;
+            const username = document.getElementById('studentUsername').value;
+            const email = document.getElementById('studentEmail').value;
+            const password = document.getElementById('studentPassword').value;
+
+            if (demoUsers[username]) {
+                showNotification('Username already exists', 'error');
+                return;
+            }
+
+            const newStudent = {
+                id: Date.now().toString(),
+                name,
+                username,
+                email,
+                status: 'Active',
+                joinDate: new Date().toLocaleDateString()
+            };
+
+            // Add to demo users
+            demoUsers[username] = {
+                password,
+                name,
+                email,
+                role: 'student'
+            };
+
+            students.push(newStudent);
+            renderStudents();
+            updateDashboard();
+            closeStudentModal();
+            addActivity(`Added student: ${name}`);
+            showNotification('Student added successfully!');
+
+            // Reset form
+            document.getElementById('studentName').value = '';
+            document.getElementById('studentUsername').value = '';
+            document.getElementById('studentEmail').value = '';
+            document.getElementById('studentPassword').value = '';
+        }
+
+        function renderStudents() {
+            const studentsTable = document.getElementById('studentsTable');
+            studentsTable.innerHTML = '';
+
+            if (students.length === 0) {
+                studentsTable.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="px-6 py-12 text-center">
+                            <div class="text-4xl mb-4">👥</div>
+                            <h3 class="text-lg font-semibold text-gray-600 mb-2">No students yet</h3>
+                            <p class="text-gray-500">Add your first student to get started!</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            students.forEach(student => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50 transition-colors';
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 h-12 w-12">
+                                <div class="h-12 w-12 rounded-full bg-gradient-to-r from-purple-400 to-pink-400 flex items-center justify-center">
+                                    <span class="text-white font-bold text-lg">${student.name.charAt(0)}</span>
+                                </div>
+                            </div>
+                            <div class="ml-4">
+                                <div class="text-sm font-medium text-gray-900">${student.name}</div>
+                                <div class="text-sm text-gray-500">Joined ${student.joinDate}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-medium">${student.username}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${student.email}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                            ✅ ${student.status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="deleteStudent('${student.id}')" class="text-red-600 hover:text-red-900 transition-colors">🗑️ Remove</button>
+                    </td>
+                `;
+                studentsTable.appendChild(row);
+            });
+        }
+
+        function deleteStudent(id) {
+            if (confirm('Are you sure you want to remove this student?')) {
+                const student = students.find(s => s.id === id);
+                delete demoUsers[student.username];
+                students = students.filter(s => s.id !== id);
+                renderStudents();
+                updateDashboard();
+                addActivity(`Removed student: ${student.name}`);
+                showNotification('Student removed successfully!');
+            }
+        }
+
+        // Whiteboard
+        function initializeWhiteboard() {
+            const canvas = document.getElementById('whiteboardCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Set canvas size
+            canvas.width = 1000;
+            canvas.height = 600;
+
+            let isDrawing = false;
+            let lastX = 0;
+            let lastY = 0;
+
+            function startDrawing(e) {
+                isDrawing = true;
+                [lastX, lastY] = getMousePos(e);
+                saveState();
+            }
+
+            function draw(e) {
+                if (!isDrawing) return;
+                
+                const [currentX, currentY] = getMousePos(e);
+                
+                ctx.globalCompositeOperation = currentTool === 'eraser' ? 'destination-out' : 'source-over';
+                ctx.strokeStyle = currentTool === 'eraser' ? 'rgba(0,0,0,1)' : currentColor;
+                ctx.lineWidth = currentSize;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                ctx.beginPath();
+                ctx.moveTo(lastX, lastY);
+                ctx.lineTo(currentX, currentY);
+                ctx.stroke();
+
+                [lastX, lastY] = [currentX, currentY];
+            }
+
+            function stopDrawing() {
+                if (isDrawing) {
+                    isDrawing = false;
+                }
+            }
+
+            function getMousePos(e) {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                
+                return [
+                    (e.clientX - rect.left) * scaleX,
+                    (e.clientY - rect.top) * scaleY
+                ];
+            }
+
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseout', stopDrawing);
+
+            // Touch events for mobile
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                const mouseEvent = new MouseEvent('mousedown', {
+                    clientX: touch.clientX,
+                    clientY: touch.clientY
+                });
+                canvas.dispatchEvent(mouseEvent);
+            });
+
+            canvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                const mouseEvent = new MouseEvent('mousemove', {
+                    clientX: touch.clientX,
+                    clientY: touch.clientY
+                });
+                canvas.dispatchEvent(mouseEvent);
+            });
+
+            canvas.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                const mouseEvent = new MouseEvent('mouseup', {});
+                canvas.dispatchEvent(mouseEvent);
+            });
+        }
+
+        function saveState() {
+            historyStep++;
+            if (historyStep < whiteboardHistory.length) {
+                whiteboardHistory.length = historyStep;
+            }
+            whiteboardHistory.push(document.getElementById('whiteboardCanvas').toDataURL());
+        }
+
+        function undoWhiteboard() {
+            if (historyStep > 0) {
+                historyStep--;
+                const canvas = document.getElementById('whiteboardCanvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+                img.onload = function() {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0);
+                };
+                img.src = whiteboardHistory[historyStep];
+                showNotification('Undo successful!');
+            }
+        }
+
+        function clearWhiteboard() {
+            if (confirm('Are you sure you want to clear the whiteboard?')) {
+                const canvas = document.getElementById('whiteboardCanvas');
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                saveState();
+                addActivity('Cleared whiteboard');
+                showNotification('Whiteboard cleared!');
+            }
+        }
+
+        function saveWhiteboard() {
+            const canvas = document.getElementById('whiteboardCanvas');
+            const dataURL = canvas.toDataURL();
+            const link = document.createElement('a');
+            link.download = `whiteboard-${new Date().toISOString().slice(0, 10)}.png`;
+            link.href = dataURL;
+            link.click();
+            addActivity('Saved whiteboard');
+            showNotification('Whiteboard saved successfully!');
+        }
+
+        function updateBrushSize(e) {
+            currentSize = e.target.value;
+            document.getElementById('brushSizeValue').textContent = currentSize + 'px';
+        }
+
+        function setTool(tool) {
+            currentTool = tool;
+            
+            // Reset all tool buttons
+            document.getElementById('penBtn').classList.remove('bg-blue-700');
+            document.getElementById('eraserBtn').classList.remove('bg-gray-700');
+            document.getElementById('textBtn').classList.remove('bg-green-700');
+            document.getElementById('shapeBtn').classList.remove('bg-purple-700');
+            
+            // Highlight active tool
+            if (tool === 'pen') document.getElementById('penBtn').classList.add('bg-blue-700');
+            if (tool === 'eraser') document.getElementById('eraserBtn').classList.add('bg-gray-700');
+            if (tool === 'text') document.getElementById('textBtn').classList.add('bg-green-700');
+            if (tool === 'shape') document.getElementById('shapeBtn').classList.add('bg-purple-700');
+            
+            const canvas = document.getElementById('whiteboardCanvas');
+            canvas.style.cursor = tool === 'eraser' ? 'grab' : 
+                                 tool === 'text' ? 'text' :
+                                 tool === 'shape' ? 'crosshair' : 'crosshair';
+        }
+
+        function setQuickColor(color) {
+            currentColor = color;
+            document.getElementById('colorPicker').value = color;
+        }
+
+        function redoWhiteboard() {
+            if (historyStep < whiteboardHistory.length - 1) {
+                historyStep++;
+                const canvas = document.getElementById('whiteboardCanvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+                img.onload = function() {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0);
+                };
+                img.src = whiteboardHistory[historyStep];
+                showNotification('Redo successful!');
+            }
+        }
+
+        // Profile Management
+        function updateProfile() {
+            document.getElementById('profileName').textContent = currentUser.name;
+            document.getElementById('profileRole').textContent = isAdmin ? 'Administrator' : 'Student';
+            document.getElementById('profileFullName').value = currentUser.name;
+            document.getElementById('profileUsername').value = currentUser.username;
+            document.getElementById('profileEmail').value = currentUser.email;
+            document.getElementById('profileAccountType').value = isAdmin ? 'Administrator Account' : 'Student Account';
+            document.getElementById('profileAvatar').textContent = isAdmin ? '👨‍💼' : '👨‍🎓';
+        }
+
+        document.getElementById('updateProfileBtn').addEventListener('click', function() {
+            const newEmail = document.getElementById('profileEmail').value;
+            currentUser.email = newEmail;
+            demoUsers[currentUser.username].email = newEmail;
+            showNotification('Profile updated successfully!');
+        });
+
+        // Utility Functions
+        function addActivity(message) {
+            const activityList = document.getElementById('recentActivity');
+            const activityItem = document.createElement('div');
+            activityItem.className = 'flex items-center space-x-3 p-3 bg-blue-50 rounded-xl';
+            activityItem.innerHTML = `
+                <span class="text-blue-500 text-lg">📝</span>
+                <div class="flex-1">
+                    <span class="text-gray-700 font-medium">${message}</span>
+                    <p class="text-xs text-gray-500">by ${currentUser.name}</p>
+                </div>
+                <span class="text-gray-400 text-xs">Just now</span>
+            `;
+            activityList.insertBefore(activityItem, activityList.firstChild);
+            
+            // Keep only last 10 activities
+            while (activityList.children.length > 10) {
+                activityList.removeChild(activityList.lastChild);
+            }
+        }
+
+        function loadDemoData() {
+            // Demo notes
+            notes = [
+                {
+                    id: '1',
+                    title: 'Welcome to EduCoach Pro',
+                    content: 'Welcome to your advanced educational platform! This comprehensive system allows administrators to create engaging content, manage student accounts, and conduct interactive teaching sessions using our built-in whiteboard.\n\nKey Features:\n• Create and organize educational notes\n• Upload and manage PDF resources\n• Interactive whiteboard for real-time teaching\n• Student account management\n• Downloadable resources for offline access\n\nGet started by exploring each section and creating your first educational content!',
+                    category: 'announcement',
+                    author: 'System Admin',
+                    date: new Date().toLocaleDateString(),
+                    time: new Date().toLocaleTimeString()
+                },
+                {
+                    id: '2',
+                    title: 'Getting Started Guide',
+                    content: 'Follow these steps to make the most of EduCoach Pro:\n\n1. Dashboard Overview\n   • Monitor your content statistics\n   • View recent activity\n   • Access quick actions\n\n2. Notes Management\n   • Create categorized notes\n   • Edit and organize content\n   • Share with students\n\n3. Resource Library\n   • Upload PDF documents\n   • Organize by categories\n   • Enable student downloads\n\n4. Interactive Whiteboard\n   • Real-time drawing and writing\n   • Multiple tools and colors\n   • Save and share sessions\n\n5. Student Management (Admin)\n   • Create student accounts\n   • Monitor access and activity\n   • Manage permissions\n\nStart exploring and create your first educational content!',
+                    category: 'general',
+                    author: 'System Admin',
+                    date: new Date().toLocaleDateString(),
+                    time: new Date().toLocaleTimeString()
+                }
+            ];
+
+            // Demo files
+            files = [
+                {
+                    id: '1',
+                    name: 'Course Introduction Guide.pdf',
+                    category: 'textbook',
+                    size: '245.6 KB',
+                    uploadDate: new Date().toLocaleDateString(),
+                    uploadTime: new Date().toLocaleTimeString(),
+                    uploader: 'System Admin'
+                },
+                {
+                    id: '2',
+                    name: 'Study Materials Collection.pdf',
+                    category: 'reference',
+                    size: '1.2 MB',
+                    uploadDate: new Date().toLocaleDateString(),
+                    uploadTime: new Date().toLocaleTimeString(),
+                    uploader: 'System Admin'
+                }
+            ];
+
+            // Demo students
+            students = [
+                {
+                    id: '1',
+                    name: 'Student User',
+                    username: 'student',
+                    email: 'student@educoach.com',
+                    status: 'Active',
+                    joinDate: new Date().toLocaleDateString()
+                }
+            ];
+
+            // Initialize whiteboard history
+            whiteboardHistory = [];
+            historyStep = -1;
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96fa95f6c4a5d80f',t:'MTc1NTI4MDc2Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
